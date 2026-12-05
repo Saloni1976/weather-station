@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+<div class="page-head"><div><h1>About this project</h1><p class="muted">A weather station network built with Node.js and Express.js</p></div></div>
+
+<div class="detail-grid">
+  <section class="panel">
+    <h2>What you can do</h2>
+    <ul class="plain">
+      <li>See the latest conditions, trend and alerts for every station.</li>
+      <li>Add, edit and delete stations.</li>
+      <li>Log readings with server-side validation.</li>
+      <li>Sort, filter and page through readings, or download them as CSV.</li>
+      <li>View trend charts and a summary for each station.</li>
+      <li>Switch between °C and °F with the button in the menu.</li>
+    </ul>
+  </section>
+  <section class="panel">
+    <h2>JSON API</h2>
+    <ul class="plain">
+      <li><a href="/api/summary">GET /api/summary</a></li>
+      <li><a href="/api/stations">GET /api/stations</a></li>
+      <li><a href="/api/stations/1/readings">GET /api/stations/:id/readings</a></li>
+      <li><a href="/api/readings">GET /api/readings</a> (optional <code>?station=ID</code>)</li>
+      <li>POST /api/readings (JSON body)</li>
+      <li>DELETE /api/readings/:id</li>
+    </ul>
+    <p class="muted">Try <a href="/crash">/crash</a> for the error page, or any unknown address for the 404 page.</p>
+  </section>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,35 @@
+<%- include('partials/header') %>
+<div class="page-head"><div><h1>Log a reading</h1><p class="muted">Enter what the station instruments show right now. The time is recorded automatically.</p></div></div>
+
+<form method="POST" action="/readings" class="form panel" novalidate>
+  <div class="field wide">
+    <label for="stationId">Station</label>
+    <select id="stationId" name="stationId" <%= errors.stationId ? 'aria-invalid="true"' : '' %>>
+      <option value="">Choose a station</option>
+      <% stations.forEach((s) => { %>
+        <option value="<%= s.id %>" <%= String(values.stationId) === String(s.id) ? 'selected' : '' %>><%= s.name %> (<%= s.city %>)</option>
+      <% }) %>
+    </select>
+    <% if (errors.stationId) { %><span class="error"><%= errors.stationId %></span><% } %>
+  </div>
+
+  <% const fields = [
+    { id: 'temperature', label: 'Temperature (°C)', hint: 'Between -90 and 60' },
+    { id: 'humidity', label: 'Humidity (%)', hint: 'Between 0 and 100' },
+    { id: 'pressure', label: 'Pressure (hPa)', hint: 'Between 870 and 1085' },
+    { id: 'windSpeed', label: 'Wind speed (km/h)', hint: 'Between 0 and 400' }
+  ]; %>
+  <% fields.forEach((f) => { %>
+    <div class="field">
+      <label for="<%= f.id %>"><%= f.label %></label>
+      <input id="<%= f.id %>" name="<%= f.id %>" type="text" inputmode="decimal" autocomplete="off" value="<%= values[f.id] || '' %>" <%= errors[f.id] ? 'aria-invalid="true"' : '' %> aria-describedby="<%= f.id %>-hint">
+      <% if (errors[f.id]) { %><span class="error"><%= errors[f.id] %></span><% } else { %><span class="hint" id="<%= f.id %>-hint"><%= f.hint %></span><% } %>
+    </div>
+  <% }) %>
+
+  <div class="form-actions wide">
+    <button class="btn" type="submit">Save reading</button>
+    <a href="/">Cancel</a>
+  </div>
+</form>
+<%- include('partials/footer') %>

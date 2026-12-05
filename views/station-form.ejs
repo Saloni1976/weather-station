@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+<div class="page-head"><div>
+  <h1><%= editing ? 'Edit station' : 'Add station' %></h1>
+  <p class="muted"><%= editing ? 'Update the details for ' + editing.name + '.' : 'Register a new weather station, then log readings for it.' %></p>
+</div></div>
+
+<form method="POST" action="<%= editing ? '/stations/' + editing.id + '/edit' : '/stations' %>" class="form panel" novalidate>
+  <div class="field wide">
+    <label for="name">Station name</label>
+    <input id="name" name="name" type="text" value="<%= values.name || '' %>" <%= errors.name ? 'aria-invalid="true"' : '' %>>
+    <% if (errors.name) { %><span class="error"><%= errors.name %></span><% } else { %><span class="hint">3–50 characters, must be unique</span><% } %>
+  </div>
+  <div class="field">
+    <label for="city">City</label>
+    <input id="city" name="city" type="text" value="<%= values.city || '' %>" <%= errors.city ? 'aria-invalid="true"' : '' %>>
+    <% if (errors.city) { %><span class="error"><%= errors.city %></span><% } %>
+  </div>
+  <div class="field">
+    <label for="elevation">Elevation (m)</label>
+    <input id="elevation" name="elevation" type="text" inputmode="decimal" value="<%= values.elevation === undefined ? '' : values.elevation %>" <%= errors.elevation ? 'aria-invalid="true"' : '' %>>
+    <% if (errors.elevation) { %><span class="error"><%= errors.elevation %></span><% } else { %><span class="hint">Metres above sea level</span><% } %>
+  </div>
+  <div class="form-actions wide">
+    <button class="btn" type="submit"><%= editing ? 'Save changes' : 'Add station' %></button>
+    <a href="<%= editing ? '/stations/' + editing.id : '/' %>">Cancel</a>
+  </div>
+</form>
+<%- include('partials/footer') %>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> – Weather Station System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">Weather Station System</a>
+  <nav aria-label="Main">
+    <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Dashboard</a>
+    <a href="/readings" class="<%= currentPath.startsWith('/readings') ? 'active' : '' %>">Readings</a>
+    <a href="/stations/new" class="<%= currentPath === '/stations/new' ? 'active' : '' %>">Add station</a>
+    <a href="/about" class="<%= currentPath === '/about' ? 'active' : '' %>">About</a>
+    <button type="button" id="unit-toggle" class="unit-toggle" aria-pressed="false" title="Switch temperature unit">Show °F</button>
+  </nav>
+</header>
+<main>
+<% if (flash) { %><p class="flash" role="status"><%= flash %></p><% } %>

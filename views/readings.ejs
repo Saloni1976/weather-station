@@ -1,0 +1,74 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <div>
+    <h1>All readings</h1>
+    <p class="muted"><%= total %> reading<%= total === 1 ? '' : 's' %><%= filter ? ' for the selected station' : ' across all stations' %></p>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="/readings/export.csv<%= filter ? '?station=' + filter : '' %>">Download CSV</a>
+    <a class="btn" href="/readings/new">Log a reading</a>
+  </div>
+</div>
+
+<form method="GET" action="/readings" class="filter">
+  <input type="hidden" name="sort" value="<%= sort %>">
+  <input type="hidden" name="dir" value="<%= dir %>">
+  <label for="station">Station</label>
+  <select id="station" name="station" data-autosubmit>
+    <option value="">All stations</option>
+    <% stations.forEach((s) => { %>
+      <option value="<%= s.id %>" <%= filter === s.id ? 'selected' : '' %>><%= s.name %></option>
+    <% }) %>
+  </select>
+  <noscript><button class="btn secondary" type="submit">Apply</button></noscript>
+</form>
+
+<% if (list.length === 0) { %>
+  <p class="empty">No readings match this filter. <a href="/readings/new">Log a reading</a> to add one.</p>
+<% } else { %>
+  <% const cols = [
+    { key: 'recordedAt', label: 'Recorded' },
+    { key: 'station', label: 'Station' },
+    { key: 'temperature', label: 'Temp', unit: true },
+    { key: 'humidity', label: 'Humidity (%)' },
+    { key: 'pressure', label: 'Pressure (hPa)' },
+    { key: 'windSpeed', label: 'Wind (km/h)' }
+  ]; %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <% cols.forEach((c) => { const active = sort === c.key; %>
+            <th aria-sort="<%= active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none' %>">
+              <a class="sort" href="<%= link({ sort: c.key, dir: active && dir === 'desc' ? 'asc' : 'desc', page: 1 }) %>"><%= c.label %><% if (c.unit) { %> (<span data-unit-label>°C</span>)<% } %><% if (active) { %> <span aria-hidden="true"><%= dir === 'asc' ? '▲' : '▼' %></span><% } %></a>
+            </th>
+          <% }) %>
+          <th><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% list.forEach((r) => { %>
+          <tr>
+            <td><%= fmtTime(r.recordedAt) %></td>
+            <td><a href="/stations/<%= r.stationId %>"><%= r.station.name %></a></td>
+            <td data-temp="<%= r.temperature %>"><%= r.temperature.toFixed(1) %>°C</td>
+            <td><%= r.humidity %></td><td><%= r.pressure %></td><td><%= r.windSpeed %></td>
+            <td>
+              <form method="POST" action="/readings/<%= r.id %>/delete" data-confirm="Delete this reading?">
+                <input type="hidden" name="returnTo" value="<%= returnTo %>">
+                <button class="link-danger" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="pager" aria-label="Pages">
+    <% if (page > 1) { %><a class="btn secondary" href="<%= link({ page: page - 1 }) %>">Previous</a><% } else { %><span></span><% } %>
+    <p class="muted">Showing <%= (page - 1) * pageSize + 1 %>–<%= Math.min(page * pageSize, total) %> of <%= total %> · Page <%= page %> of <%= pages %></p>
+    <% if (page < pages) { %><a class="btn secondary" href="<%= link({ page: page + 1 }) %>">Next</a><% } else { %><span></span><% } %>
+  </nav>
+<% } %>
+<%- include('partials/footer') %>

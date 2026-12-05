@@ -1,0 +1,80 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <div>
+    <h1>Current conditions</h1>
+    <p class="muted">Latest reading from each station</p>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="/stations/new">Add station</a>
+    <a class="btn" href="/readings/new">Log a reading</a>
+  </div>
+</div>
+
+<dl class="stat-strip">
+  <div><dt>Stations</dt><dd><%= stats.stationCount %></dd></div>
+  <div><dt>Readings logged</dt><dd><%= stats.readingCount %></dd></div>
+  <div>
+    <dt>Network average</dt>
+    <dd><% if (stats.avgTemp !== null) { %><span data-temp="<%= stats.avgTemp %>"><%= stats.avgTemp.toFixed(1) %>°C</span><% } else { %>–<% } %></dd>
+  </div>
+  <div>
+    <dt>Warmest station</dt>
+    <dd>
+      <% if (stats.warmest) { %>
+        <a href="/stations/<%= stats.warmest.station.id %>"><%= stats.warmest.station.name %></a>
+        <span class="small" data-temp="<%= stats.warmest.r.temperature %>"><%= stats.warmest.r.temperature.toFixed(1) %>°C</span>
+      <% } else { %>–<% } %>
+    </dd>
+  </div>
+</dl>
+
+<form class="search" method="GET" action="/" role="search">
+  <label for="q" class="visually-hidden">Search stations</label>
+  <input id="q" name="q" type="search" placeholder="Search by station or city" value="<%= q %>">
+  <button class="btn secondary" type="submit">Search</button>
+  <% if (q) { %><a href="/">Clear search</a><% } %>
+</form>
+
+<% if (cards.length === 0) { %>
+  <p class="empty">
+    <% if (q) { %>No stations match “<%= q %>”. Try a different name or city.
+    <% } else { %>No stations yet. <a href="/stations/new">Add your first station</a> to start tracking weather.<% } %>
+  </p>
+<% } else { %>
+<section class="grid">
+  <% cards.forEach((c) => { %>
+    <a class="station-card tone-<%= c.cond.tone %>" href="/stations/<%= c.station.id %>">
+      <div class="card-top">
+        <div>
+          <h2><%= c.station.name %></h2>
+          <p class="muted"><%= c.station.city %> · <%= c.station.elevation %> m</p>
+        </div>
+        <span class="badge"><%= c.cond.label %></span>
+      </div>
+
+      <% if (c.latest) { %>
+        <div class="card-main">
+          <p class="temp" data-temp="<%= c.latest.temperature %>" data-big><%= c.latest.temperature.toFixed(1) %><span>°C</span></p>
+          <%- c.spark %>
+        </div>
+        <p class="trend <%= c.trend.dir %>">
+          <%= c.trend.text %>
+          <% if (c.trend.deltaText) { %><span data-delta="<%= c.trend.delta %>"><%= c.trend.deltaText %></span><% } %>
+        </p>
+        <dl class="stats">
+          <div><dt>Humidity</dt><dd><%= c.latest.humidity %>%</dd></div>
+          <div><dt>Pressure</dt><dd><%= c.latest.pressure %> hPa</dd></div>
+          <div><dt>Wind</dt><dd><%= c.latest.windSpeed %> km/h</dd></div>
+        </dl>
+        <% if (c.alerts.length) { %>
+          <ul class="alerts"><% c.alerts.forEach((a) => { %><li><%= a %></li><% }) %></ul>
+        <% } %>
+        <p class="updated muted">Updated <%= fmtTime(c.latest.recordedAt) %></p>
+      <% } else { %>
+        <p class="muted">No readings yet. Open this station to log the first one.</p>
+      <% } %>
+    </a>
+  <% }) %>
+</section>
+<% } %>
+<%- include('partials/footer') %>

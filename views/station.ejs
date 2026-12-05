@@ -1,0 +1,117 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <div>
+    <p class="crumb"><a href="/">Dashboard</a> / Station</p>
+    <h1><%= station.name %></h1>
+    <p class="muted"><%= station.city %> · <%= station.elevation %> m above sea level</p>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="/stations/<%= station.id %>/edit">Edit</a>
+    <form method="POST" action="/stations/<%= station.id %>/delete" data-confirm="Delete <%= station.name %> and all of its readings? This cannot be undone.">
+      <button class="btn danger" type="submit">Delete</button>
+    </form>
+    <a class="btn" href="/readings/new?station=<%= station.id %>">Log a reading</a>
+  </div>
+</div>
+
+<% if (!latest) { %>
+  <p class="empty">No readings for this station yet. <a href="/readings/new?station=<%= station.id %>">Log the first reading</a> to see conditions and charts here.</p>
+<% } else { %>
+<div class="detail-grid">
+  <section class="panel now tone-<%= cond.tone %>" aria-labelledby="now-h">
+    <h2 id="now-h">Latest reading</h2>
+    <p class="muted"><%= fmtTime(latest.recordedAt) %></p>
+    <div class="now-main">
+      <p class="temp" data-temp="<%= latest.temperature %>" data-big><%= latest.temperature.toFixed(1) %><span>°C</span></p>
+      <div>
+        <span class="badge"><%= cond.label %></span>
+        <p class="trend <%= trend.dir %>">
+          <%= trend.text %>
+          <% if (trend.deltaText) { %><span data-delta="<%= trend.delta %>"><%= trend.deltaText %></span><% } %>
+        </p>
+      </div>
+    </div>
+    <dl class="stats big">
+      <div><dt>Humidity</dt><dd><%= latest.humidity %>%</dd></div>
+      <div><dt>Pressure</dt><dd><%= latest.pressure %> hPa</dd></div>
+      <div><dt>Wind</dt><dd><%= latest.windSpeed %> km/h</dd></div>
+    </dl>
+    <% if (alerts.length) { %>
+      <ul class="alerts"><% alerts.forEach((a) => { %><li><%= a %></li><% }) %></ul>
+    <% } %>
+  </section>
+
+  <section class="panel" aria-labelledby="sum-h">
+    <h2 id="sum-h">All readings summary</h2>
+    <p class="muted"><%= total %> reading<%= total === 1 ? '' : 's' %> recorded</p>
+    <table class="summary">
+      <thead><tr><th></th><th>Lowest</th><th>Average</th><th>Highest</th></tr></thead>
+      <tbody>
+        <% summary.forEach((m) => { %>
+          <tr>
+            <th scope="row"><%= m.label %></th>
+            <% ['min', 'avg', 'max'].forEach((k) => { %>
+              <% if (m.isTemp) { %>
+                <td data-temp="<%= m[k] %>"><%= m[k].toFixed(1) %>°C</td>
+              <% } else { %>
+                <td><%= m[k] %> <%= m.unit %></td>
+              <% } %>
+            <% }) %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<% if (charts.length) { %>
+<section class="panel" aria-labelledby="trend-h">
+  <div class="chart-head">
+    <h2 id="trend-h">Trends (last <%= Math.min(total, 24) %> readings)</h2>
+    <div class="tabs" role="group" aria-label="Choose a chart" hidden>
+      <% charts.forEach((c, i) => { %>
+        <button type="button" data-chart="<%= c.key %>" aria-pressed="<%= i === 0 %>"><%= c.label %></button>
+      <% }) %>
+    </div>
+  </div>
+  <% charts.forEach((c, i) => { %>
+    <div class="chart-wrap" data-panel="<%= c.key %>">
+      <h3 class="chart-title"><%= c.label %></h3>
+      <%- c.svg %>
+    </div>
+  <% }) %>
+</section>
+<% } else { %>
+  <p class="empty">Log at least one more reading to see trend charts.</p>
+<% } %>
+
+<section class="panel" aria-labelledby="recent-h">
+  <div class="chart-head">
+    <h2 id="recent-h">Recent readings</h2>
+    <a href="/readings?station=<%= station.id %>">View all <%= total %></a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Recorded</th><th>Temp (<span data-unit-label>°C</span>)</th><th>Humidity (%)</th><th>Pressure (hPa)</th><th>Wind (km/h)</th><th><span class="visually-hidden">Actions</span></th></tr>
+      </thead>
+      <tbody>
+        <% recent.forEach((r) => { %>
+          <tr>
+            <td><%= fmtTime(r.recordedAt) %></td>
+            <td data-temp="<%= r.temperature %>"><%= r.temperature.toFixed(1) %>°C</td>
+            <td><%= r.humidity %></td><td><%= r.pressure %></td><td><%= r.windSpeed %></td>
+            <td>
+              <form method="POST" action="/readings/<%= r.id %>/delete" data-confirm="Delete this reading?">
+                <input type="hidden" name="returnTo" value="/stations/<%= station.id %>">
+                <button class="link-danger" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<% } %>
+<%- include('partials/footer') %>
